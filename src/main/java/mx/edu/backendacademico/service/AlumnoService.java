@@ -23,6 +23,13 @@ public class AlumnoService {
         return repository.buscarTodos();
     }
 
+    public List<Alumno> listar(EstatusAlumno estatus) {
+        // Filtra con un Stream sobre la lista en memoria sin modificar el repositorio.
+        return repository.buscarTodos().stream()
+                .filter(alumno -> estatus == null || alumno.estatus() == estatus)
+                .toList();
+    }
+
     public Alumno buscar(Long id) {
         // La ausencia se interpreta como un error de aplicación explícito.
         return repository.buscarPorId(id).orElseThrow(() -> new AlumnoNoEncontradoException(id));

@@ -6,8 +6,17 @@ Content-Type: application/json
 
 {"matricula":"A001","nombre":"Ada Lovelace","correo":"ada@universidad.mx"}
 
-### Listar alumnos
+### Listar alumnos (sin filtro: devuelve toda la colección)
 GET {{baseUrl}}/alumnos
+Accept: application/json
+
+### Listar alumnos filtrando por estatus ACTIVO
+GET {{baseUrl}}/alumnos?estatus=ACTIVO
+Accept: application/json
+
+### Listar alumnos filtrando por estatus BAJA
+GET {{baseUrl}}/alumnos?estatus=BAJA
+Accept: application/json
 
 ### Consultar alumno
 GET {{baseUrl}}/alumnos/1
