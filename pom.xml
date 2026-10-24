@@ -9,7 +9,7 @@
   </parent>
   <groupId>mx.edu</groupId>
   <artifactId>backend-academico</artifactId>
-  <version>0.0.4-SNAPSHOT</version>
+  <version>0.0.5-SNAPSHOT</version>
   <name>backend-academico-u01</name>
   <description>Proyecto acumulativo de Desarrollo Web - Unidad 01</description>
   <properties>
