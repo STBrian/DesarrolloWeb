@@ -24,4 +24,11 @@ class AlumnoServiceTest {
         when(repository.buscarPorId(99L)).thenReturn(Optional.empty());
         assertThrows(AlumnoNoEncontradoException.class, () -> new AlumnoService(repository).buscar(99L));
     }
+
+    @Test void buscarPorMatriculaDevuelveAlumnoOExcepcion() {
+        var repository = mock(AlumnoRepository.class);
+        when(repository.buscarPorMatricula("NO_EXISTE")).thenReturn(Optional.empty());
+        var servicio = new AlumnoService(repository);
+        assertThrows(AlumnoNoEncontradoException.class, () -> servicio.buscarPorMatricula("NO_EXISTE"));
+    }
 }

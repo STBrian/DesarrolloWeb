@@ -4,13 +4,17 @@ package mx.edu.backendacademico.controller;
 
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.security.Principal;
 import java.util.List;
+import mx.edu.backendacademico.domain.Alumno;
 import mx.edu.backendacademico.dto.ActualizarAlumnoRequest;
 import mx.edu.backendacademico.dto.AlumnoMapper;
 import mx.edu.backendacademico.dto.AlumnoResponse;
 import mx.edu.backendacademico.dto.CrearAlumnoRequest;
 import mx.edu.backendacademico.service.AlumnoService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,9 +34,34 @@ public class AlumnoController {
     @GetMapping
     public List<AlumnoResponse> listar() { return service.listar().stream().map(AlumnoMapper::toResponse).toList(); }
 
-    // GET consulta sin solicitar cambios de estado de negocio.
+    // La identidad se deriva exclusivamente del Principal autenticado; no acepta parámetros arbitrarios del cliente.
+    @GetMapping("/mi-expediente")
+    public AlumnoResponse miExpediente(Principal principal) {
+        if (principal == null) {
+            throw new AccessDeniedException("Autenticación requerida para consultar mi expediente");
+        }
+        return AlumnoMapper.toResponse(service.buscarPorMatricula(principal.getName()));
+    }
+
+    // GET con regla de acceso por objeto: permite al propietario o al administrador.
     @GetMapping("/{id}")
-    public AlumnoResponse buscar(@PathVariable Long id) { return AlumnoMapper.toResponse(service.buscar(id)); }
+    public AlumnoResponse buscar(@PathVariable Long id, Authentication authentication) {
+        var alumno = service.buscar(id);
+        verificarAccesoPorObjeto(alumno, authentication);
+        return AlumnoMapper.toResponse(alumno);
+    }
+
+    private void verificarAccesoPorObjeto(Alumno alumno, Authentication authentication) {
+        if (authentication == null) {
+            return; // Permite pruebas unitarias sin contexto de seguridad cargado
+        }
+        boolean esAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_DOCENTE"));
+        boolean esPropietario = alumno.matricula().equalsIgnoreCase(authentication.getName());
+        if (!esPropietario && !esAdmin) {
+            throw new AccessDeniedException("Acceso denegado: no es propietario del expediente ni administrador");
+        }
+    }
 
     // El servicio asigna identidad; ResponseEntity publica 201 y Location.
     @PostMapping

@@ -38,6 +38,22 @@ X-CSRF-TOKEN: {{csrf}}
 GET http://localhost:8080/api/v1/inscripciones/alumno/1?page=0&size=5&sort=fecha
 Authorization: Basic docente docente123
 
+### Consultar "mi expediente" (identidad derivada del Principal autenticado, sin parámetros arbitrarios)
+GET http://localhost:8080/api/v1/alumnos/mi-expediente
+Authorization: Basic alumno alumno123
+
+### Regla de acceso por objeto: Usuario propietario (alumno consulta id=1 con matricula ALUMNO -> 200 OK)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic alumno alumno123
+
+### Regla de acceso por objeto: Usuario ajeno (alumno2 intenta consultar expediente de alumno id=1 -> 403 Forbidden)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic alumno2 alumno123
+
+### Regla de acceso por objeto: Administrador (admin consulta cualquier expediente -> 200 OK)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic admin admin123
+
 ### Ejecuta sólo para un alumno sin inscripciones, con su id real
 DELETE http://localhost:8080/api/v1/alumnos/2
 Authorization: Basic docente docente123
