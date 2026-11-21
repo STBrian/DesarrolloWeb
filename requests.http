@@ -17,6 +17,33 @@ Content-Type: application/json
 
 {"matricula":"A001","nombre":"Ada Lovelace","correo":"ada@u.mx"}
 
+### Crear con clave de idempotencia
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+X-CSRF-TOKEN: {{csrf}}
+Idempotency-Key: req-idem-001
+Content-Type: application/json
+
+{"matricula":"IDEM01","nombre":"Alan Turing","correo":"alan@u.mx"}
+
+### Reintento idéntico con la misma clave (devuelve 201 con el mismo alumno sin duplicar)
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+X-CSRF-TOKEN: {{csrf}}
+Idempotency-Key: req-idem-001
+Content-Type: application/json
+
+{"matricula":"IDEM01","nombre":"Alan Turing","correo":"alan@u.mx"}
+
+### Reintento con misma clave pero distinto contenido (devuelve 409 Conflict)
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+X-CSRF-TOKEN: {{csrf}}
+Idempotency-Key: req-idem-001
+Content-Type: application/json
+
+{"matricula":"IDEM99","nombre":"Otro Alumno","correo":"otro@u.mx"}
+
 ### Consultar con rol de lectura
 GET http://localhost:8080/api/v1/alumnos
 Authorization: Basic alumno alumno123

@@ -24,4 +24,10 @@ class AlumnoServiceTest {
         when(repository.buscarPorId(99L)).thenReturn(Optional.empty());
         assertThrows(AlumnoNoEncontradoException.class, () -> new AlumnoService(repository).buscar(99L));
     }
+
+    @Test void calcularHuellaEsDeterministaYNormalizada() {
+        var h1 = AlumnoService.calcularHuella(" a1 ", "Ada Lovelace", " ADA@u.mx ");
+        var h2 = AlumnoService.calcularHuella("A1", "Ada Lovelace", "ada@u.mx");
+        assertEquals(h1, h2);
+    }
 }

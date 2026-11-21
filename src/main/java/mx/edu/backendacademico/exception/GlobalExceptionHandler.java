@@ -25,6 +25,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.CONFLICT, "MATRICULA_DUPLICADA", ex.getMessage());
     }
 
+    @ExceptionHandler(IdempotenciaConflictoException.class)
+    ProblemDetail conflictoIdempotencia(IdempotenciaConflictoException ex) {
+        return problema(HttpStatus.CONFLICT, "CLAVE_IDEMPOTENCIA_CONFLICTO", ex.getMessage());
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers,
