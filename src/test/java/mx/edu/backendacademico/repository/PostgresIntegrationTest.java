@@ -8,6 +8,7 @@ import mx.edu.backendacademico.service.InscripcionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -44,5 +45,18 @@ class PostgresIntegrationTest {
         assertEquals("SIN_CUPO", llena.getCodigo());
         // Las llamadas anteriores pasaron por el proxy real y terminaron su transacción.
         assertEquals(1, inscripciones.countByMateriaId(materia.getId()));
+    }
+
+    @Test void violacionRealDeUnicidadEnPostgresql() {
+        var a1 = new AlumnoEntity(new Alumno(null, "U09_DUP", "Ada", "ada@u.mx", EstatusAlumno.ACTIVO));
+        alumnos.saveAndFlush(a1);
+
+        var a2 = new AlumnoEntity(new Alumno(null, "U09_DUP", "Ada Duplicada", "otra@u.mx", EstatusAlumno.ACTIVO));
+        var ex = assertThrows(DataIntegrityViolationException.class, () -> alumnos.saveAndFlush(a2));
+
+        // Comprueba que la causa raíz proviene de la violación de la restricción uk_alumnos_matricula en PostgreSQL
+        assertTrue(ex.getMessage().contains("uk_alumnos_matricula") ||
+                (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException cve &&
+                        "uk_alumnos_matricula".equalsIgnoreCase(cve.getConstraintName())));
     }
 }
