@@ -15,6 +15,6 @@ public class CacheConfig {
         // Difiere put/evict/clear hasta commit cuando hay una transacción activa.
         // Esta caché local es de laboratorio: no tiene TTL ni coordinación entre réplicas.
         return new TransactionAwareCacheManagerProxy(
-                new ConcurrentMapCacheManager("alumnos", "alumnosLista"));
+                new ConcurrentMapCacheManager("alumnos", "alumnosLista", "alumnosMatricula"));
     }
 }

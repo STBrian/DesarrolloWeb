@@ -38,6 +38,52 @@ X-CSRF-TOKEN: {{csrf}}
 GET http://localhost:8080/api/v1/inscripciones/alumno/1?page=0&size=5&sort=fecha
 Authorization: Basic docente docente123
 
+### Demostración 1: Validación 400 Bad Request (contrato inválido)
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+X-CSRF-TOKEN: {{csrf}}
+Content-Type: application/json
+
+{"matricula":"","nombre":"A","correo":"correo-invalido"}
+
+### Demostración 2: Ausencia 404 Not Found (recurso inexistente)
+GET http://localhost:8080/api/v1/alumnos/999
+Authorization: Basic docente docente123
+
+### Demostración 3: Conflicto 409 Conflict (matrícula duplicada)
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+X-CSRF-TOKEN: {{csrf}}
+Content-Type: application/json
+
+{"matricula":"A001","nombre":"Ada Duplicada","correo":"otra.ada@u.mx"}
+
+### Demostración 4: Rechazo de seguridad 1 - 401 Unauthorized (sin credenciales)
+GET http://localhost:8080/api/v1/alumnos
+
+### Demostración 5: Rechazo de seguridad 2 - 403 Forbidden por falta de CSRF
+POST http://localhost:8080/api/v1/alumnos
+Authorization: Basic docente docente123
+Content-Type: application/json
+
+{"matricula":"A999","nombre":"Ada Sin Csrf","correo":"sin.csrf@u.mx"}
+
+### Mejora de acceso por propietario: Consulta "mi expediente" desde el Principal autenticado
+GET http://localhost:8080/api/v1/alumnos/mi-expediente
+Authorization: Basic alumno alumno123
+
+### Mejora de acceso por propietario: Propietario consulta su ID (200 OK)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic alumno alumno123
+
+### Mejora de acceso por propietario: Rechazo a usuario ajeno (403 Forbidden por regla de objeto)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic alumno2 alumno123
+
+### Mejora de acceso por propietario: Administrador consulta cualquier expediente (200 OK)
+GET http://localhost:8080/api/v1/alumnos/1
+Authorization: Basic admin admin123
+
 ### Ejecuta sólo para un alumno sin inscripciones, con su id real
 DELETE http://localhost:8080/api/v1/alumnos/2
 Authorization: Basic docente docente123

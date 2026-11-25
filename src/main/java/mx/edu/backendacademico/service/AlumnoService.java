@@ -34,7 +34,13 @@ public class AlumnoService {
         return repository.buscarPorId(id).orElseThrow(() -> new AlumnoNoEncontradoException(id));
     }
 
-    @CacheEvict(cacheNames = {"alumnos", "alumnosLista"}, allEntries = true)
+    @Cacheable(cacheNames = "alumnosMatricula", key = "#matricula")
+    public Alumno buscarPorMatricula(String matricula) {
+        return repository.buscarPorMatricula(matricula).orElseThrow(() -> new AlumnoNoEncontradoException(matricula));
+    }
+
+    // Al crear sólo se invalida la lista colectiva; las entradas individuales existentes se conservan.
+    @CacheEvict(cacheNames = "alumnosLista", allEntries = true)
     @Transactional
     public Alumno crear(String matricula, String nombre, String correo) {
         // Esta comprobación mejora el mensaje; el almacén vuelve a proteger unicidad.
@@ -44,7 +50,8 @@ public class AlumnoService {
         return repository.guardar(new Alumno(null, matricula, nombre, correo, EstatusAlumno.ACTIVO));
     }
 
-    @CacheEvict(cacheNames = {"alumnos", "alumnosLista"}, allEntries = true)
+    // Al actualizar se desaloja la entrada específica por id, la lista y la búsqueda por matrícula.
+    @CacheEvict(cacheNames = {"alumnos", "alumnosLista", "alumnosMatricula"}, allEntries = true)
     @Transactional
     public Alumno actualizar(Long id, String nombre, String correo) {
         // Recupera el estado actual y conserva identidad, matrícula y estatus.
@@ -52,7 +59,7 @@ public class AlumnoService {
         return repository.guardar(new Alumno(id, actual.matricula(), nombre, correo, actual.estatus()));
     }
 
-    @CacheEvict(cacheNames = {"alumnos", "alumnosLista"}, allEntries = true)
+    @CacheEvict(cacheNames = {"alumnos", "alumnosLista", "alumnosMatricula"}, allEntries = true)
     @Transactional
     public void eliminar(Long id) {
         // Si no existe, comunica ausencia antes de solicitar la eliminación.
