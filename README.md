@@ -1,5 +1,7 @@
-# Guía de Entrega y Verificación del Sistema - Unidad 12
----
+# Sistema - Unidad 12
+
+**Nota de entrega:** El respositorio contiene una rama `main` principal que fue usada para desarrollar todo el proyecto. El repositorio contiene una rama `retoUXX` para cada reto de cada unidad desde la unidad 1 (`retoU1`) hasta la unidad 12 (`retoU12`).
+
 
 ## 1. Instrucciones de Ejecución desde Carpeta Limpia
 
